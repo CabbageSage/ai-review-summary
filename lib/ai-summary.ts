@@ -1,7 +1,10 @@
-import { generateText } from "ai";
+import { streamText } from "ai";
 import { Product } from "./types";
 
-export async function summarizeReviews(product: Product): Promise<string> {
+// Keep the existing summarizeReviews function for now
+// Add this new streaming function
+
+export async function streamReviewSummary(product: Product) {
   const averageRating =
     product.reviews.reduce((acc, review) => acc + review.stars, 0) /
     product.reviews.length;
@@ -36,22 +39,12 @@ ${product.reviews
   .map((review, i) => `Review ${i + 1}:\n${review.review}`)
   .join("\n\n")}`;
 
-  try {
-    const { text } = await generateText({
-      model: "nvidia/nemotron-3.5-lightning-free",
-      prompt,
-      maxOutputTokens: 1000,
-      temperature: 0.75,
-    });
+  const result = streamText({
+    model: "nvidia/nemotron-3.5-lightning-free",
+    prompt,
+    maxOutputTokens: 1000,
+    temperature: 0.75,
+  });
 
-    // Clean up the response
-    return text
-      .trim()
-      .replace(/^"/, "")
-      .replace(/\"$/, "")
-      .replace(/[\[\(]\d+ words[\]\)]/g, "");
-  } catch (error) {
-    console.error("Failed to generate summary:", error);
-    throw new Error("Unable to generate review summary. Please try again.");
-  }
+  return result;
 }
