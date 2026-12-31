@@ -1,7 +1,9 @@
+import { AIReviewSummary } from "@/components/ai-review-summary";
 import { Reviews } from "@/components/reviews";
 import { getProduct, getProducts } from "@/lib/sample-data";
 import { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { Suspense } from "react";
 
 export default async function ProductPage({
   params,
@@ -12,8 +14,8 @@ export default async function ProductPage({
 
   let product;
   try {
-    product = getProduct(productId);
-  } catch {
+    product = await getProduct(productId);
+  } catch (error) {
     notFound();
   }
 
@@ -26,6 +28,16 @@ export default async function ProductPage({
             {product.description}
           </p>
         </div>
+
+        <Suspense
+          fallback={
+            <p className="text-sm text-muted-foreground">
+              Generating AI summary...
+            </p>
+          }
+        >
+          <AIReviewSummary product={product} />
+        </Suspense>
 
         <Reviews product={product} />
       </div>
