@@ -1,11 +1,12 @@
-"use client";
-
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Review as ReviewType } from "@/lib/types";
 import ms from "ms";
+import { io } from "next/cache";
 import { FiveStarRating } from "./five-star-rating";
 
-export function Review({ review }: { review: ReviewType }) {
+export async function Review({ review }: { review: ReviewType }) {
+  await io();
+
   const date = new Date(review.date);
 
   return (
@@ -22,7 +23,7 @@ export function Review({ review }: { review: ReviewType }) {
               <FiveStarRating rating={review.stars} />
               <time
                 className="text-xs text-muted-foreground"
-                suppressHydrationWarning
+                dateTime={review.date}
               >
                 {timeAgo(date)}
               </time>
